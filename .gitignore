@@ -38,3 +38,10 @@ Thumbs.db
 node_modules/
 npm-debug.log
 yarn-error.log
+
+# Archives & large binaries
+*.zip
+*.tar.gz
+*.tgz
+*.7z
+*.rar
