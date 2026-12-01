@@ -1,19 +1,25 @@
-import meilisearch
-from app.db.database import settings
+import os
 import logging
+
+try:
+    import meilisearch
+except ImportError:
+    meilisearch = None
 
 # Configure logger
 logger = logging.getLogger(__name__)
 
-# Initialize Meilisearch client
-# In a real setup, these would be in settings
-MEILI_HOST = "http://localhost:7700"
-MEILI_MASTER_KEY = "veribatch_dev_master_key"
+# Initialize Meilisearch client (optional; disabled if package or server unavailable)
+MEILI_HOST = os.getenv("MEILI_HOST", "http://localhost:7700")
+MEILI_MASTER_KEY = os.getenv("MEILI_MASTER_KEY", "")
 
-try:
-    client = meilisearch.Client(MEILI_HOST, MEILI_MASTER_KEY)
-except Exception as e:
-    logger.error(f"Failed to connect to Meilisearch: {e}")
+if meilisearch and MEILI_MASTER_KEY:
+    try:
+        client = meilisearch.Client(MEILI_HOST, MEILI_MASTER_KEY)
+    except Exception as e:
+        logger.warning(f"Failed to initialize Meilisearch client: {e}")
+        client = None
+else:
     client = None
 
 INDEX_NAME = "veribatch"

@@ -1,8 +1,11 @@
 """
 SQLAlchemy database models with JSONB storage for OOJ entities
 """
-from sqlalchemy import Column, String, DateTime, Integer, Text, Index, Float, ForeignKey, Boolean
+from sqlalchemy import Column, String, DateTime, Integer, Text, Index, Float, ForeignKey, Boolean, JSON
 from sqlalchemy.dialects.postgresql import JSONB
+
+# Use JSONB on PostgreSQL and fall back to JSON on SQLite for local dev/testing
+JSONDoc = JSONB().with_variant(JSON(), "sqlite")
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.db.database import Base
@@ -34,7 +37,7 @@ class Actor(Base):
     
     name = Column(String, nullable=False)
     kind = Column(String, index=True)
-    jsonb_doc = Column(JSONB, nullable=False)
+    jsonb_doc = Column(JSONDoc, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     
@@ -51,7 +54,7 @@ class Item(Base):
     actor_id = Column(String, nullable=False, index=True)
     name = Column(String, nullable=False)
     category = Column(String, index=True)
-    jsonb_doc = Column(JSONB, nullable=False)
+    jsonb_doc = Column(JSONDoc, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     
@@ -71,7 +74,7 @@ class Batch(Base):
     production_date = Column(String)
     expiration_date = Column(String)
     is_mock_recall = Column(Boolean, default=False, index=True)
-    jsonb_doc = Column(JSONB, nullable=False)
+    jsonb_doc = Column(JSONDoc, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     
@@ -91,7 +94,7 @@ class Process(Base):
     name = Column(String, nullable=False)
     kind = Column(String, index=True)
     version = Column(String)
-    jsonb_doc = Column(JSONB, nullable=False)
+    jsonb_doc = Column(JSONDoc, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     
@@ -108,7 +111,7 @@ class Event(Base):
     actor_id = Column(String, nullable=False, index=True)
     event_type = Column(String, nullable=False, index=True)
     timestamp = Column(String, nullable=False, index=True)
-    jsonb_doc = Column(JSONB, nullable=False)
+    jsonb_doc = Column(JSONDoc, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     
@@ -127,7 +130,7 @@ class Location(Base):
     actor_id = Column(String, nullable=False, index=True)
     name = Column(String, nullable=False)
     kind = Column(String, index=True)
-    jsonb_doc = Column(JSONB, nullable=False)
+    jsonb_doc = Column(JSONDoc, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     
@@ -145,7 +148,7 @@ class LabelTemplate(Base):
     name = Column(String, nullable=False)
     width_in = Column(Float, nullable=False)
     height_in = Column(Float, nullable=False)
-    jsonb_doc = Column(JSONB, nullable=False) # Stores the 'elements' array
+    jsonb_doc = Column(JSONDoc, nullable=False) # Stores the 'elements' array
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     
